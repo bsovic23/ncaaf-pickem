@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import CreateEntry from './components/CreateEntry'
 
 const sections = [
   { title: 'Instructions', description: 'Everything you need to know before kickoff.', icon: 'book', number: '01' },
@@ -21,6 +22,10 @@ function Icon({ name }) {
 
 function App() {
   const [activeSection, setActiveSection] = useState(null)
+
+  if (activeSection?.title === 'Create Entry') {
+    return <CreateEntry onBack={() => setActiveSection(null)} />
+  }
 
   if (activeSection) {
     return (
