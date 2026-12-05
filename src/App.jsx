@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import CreateEntry from './components/CreateEntry'
+import Admin from './components/Admin'
 
 const sections = [
   { title: 'Instructions', description: 'Everything you need to know before kickoff.', icon: 'book', number: '01' },
@@ -23,6 +24,10 @@ function Icon({ name }) {
 function App() {
   const [activeSection, setActiveSection] = useState(null)
 
+  if (activeSection?.title === 'Admin') {
+    return <Admin onBack={() => setActiveSection(null)} />
+  }
+
   if (activeSection?.title === 'Create Entry') {
     return <CreateEntry onBack={() => setActiveSection(null)} />
   }
@@ -44,7 +49,7 @@ function App() {
 
   return (
     <main className="page-shell">
-      <header className="brand-row"><span className="brand-mark">BC</span><span>BOWL CHALLENGE</span><span className="season-tag">BOWL SEASON</span></header>
+      <header className="brand-row"><span className="brand-mark">BC</span><span>BOWL CHALLENGE</span><span className="season-tag">BOWL SEASON</span><button className="admin-nav-link" onClick={() => setActiveSection({ title: 'Admin' })}>Admin</button></header>
       <section className="home-content">
         <div className="intro">
           <span className="eyebrow">YOUR SEASON. YOUR PICKS.</span>

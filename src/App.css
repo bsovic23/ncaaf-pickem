@@ -34,3 +34,10 @@ h1, h2, .card-title { font-family: 'Oswald', Impact, sans-serif; }
 .back-button { margin-top: 28px; padding: 11px 16px; border: 1px solid #cbd6c9; border-radius: 5px; background: transparent; color: #284a35; font-weight: 600; cursor: pointer; }
 .back-button span { padding-right: 7px; }
 @media (max-width: 600px) { .page-shell { padding: 0 22px; } .brand-row { height: 70px; } .home-content { padding: 56px 0 42px; } .intro h1 { font-size: 45px; } .intro-copy { max-width: 270px; margin: 0 auto; font-size: 14px; } .section-heading { margin-top: 43px; } .section-heading > span { font-size: 8px; } .card-grid { gap: 11px; } .nav-card { min-height: 168px; padding: 16px 14px; } .card-top { margin-bottom: 14px; } .icon-wrap { width: 35px; height: 35px; } .card-title { font-size: 20px; } .card-description { max-width: 165px; font-size: 11px; } .card-arrow { right: 13px; bottom: 13px; font-size: 16px; } .page-footer { gap: 12px; font-size: 7px; letter-spacing: .1em; } .placeholder-card { padding: 40px 8px; } .placeholder-card h1 { font-size: 40px; } }
+
+.admin-nav-link { margin-left: 12px; padding: 6px 9px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #748176; font-size: 10px; font-weight: 600; letter-spacing: .08em; cursor: pointer; }
+.admin-nav-link:hover { border-color: #d4dacf; color: #284a35; }
+.admin-nav-link:focus-visible { outline: 2px solid #bf8e3a; outline-offset: 2px; }
+@media (max-width: 600px) { .admin-nav-link { margin-left: auto; } }
+
+@media (max-width: 600px) { .brand-row { gap: 8px; } .season-tag { padding: 6px 8px; } .admin-nav-link { margin-left: 0; } }

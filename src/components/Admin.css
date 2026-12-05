@@ -1,0 +1,45 @@
+.admin-nav-link { margin-left: 12px; padding: 6px 9px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #748176; font-size: 10px; font-weight: 600; letter-spacing: .08em; cursor: pointer; }
+.admin-nav-link:hover { border-color: #d4dacf; color: #284a35; }
+.admin-nav-link:focus-visible, .admin-sign-out:focus-visible { outline: 2px solid #bf8e3a; outline-offset: 2px; }
+.admin-page { min-height: 100vh; }
+.admin-login { width: 100%; max-width: 460px; flex: 1; margin: 0 auto; padding: 21px 0 48px; }
+.admin-login-card { margin-top: 48px; padding: 34px; border: 1px solid #e2e5dc; border-radius: 9px; background: #fffefa; text-align: center; }
+.admin-login-card h1, .admin-heading h1 { margin: 9px 0 7px; color: #173c2c; font: 600 clamp(36px, 5vw, 48px) 'Oswald', Impact, sans-serif; line-height: 1.1; }
+.admin-login-copy, .admin-heading p { margin: 0; color: #66746a; font-size: 13px; line-height: 1.55; }
+.admin-login-card form { display: flex; flex-direction: column; align-items: stretch; gap: 9px; margin-top: 25px; text-align: left; }
+.admin-login-card label { color: #284a35; font-size: 12px; font-weight: 700; }
+.admin-login-card input { min-height: 45px; padding: 0 12px; border: 1px solid #d9e0d6; border-radius: 5px; background: #fff; color: #203b2b; font: inherit; font-size: 14px; }
+.admin-login-card input:focus-visible { outline: 3px solid #bf8e3a; outline-offset: 2px; }
+.admin-submit { min-height: 44px; margin-top: 5px; border: 0; border-radius: 5px; background: #1b4935; color: #fffefa; font-weight: 700; cursor: pointer; }
+.admin-submit:hover { background: #286044; }
+.admin-error { margin: 0; color: #a43636; font-size: 12px; }
+.demo-note { margin: 19px 0 0; color: #8a938a; font-size: 11px; line-height: 1.5; }
+.admin-content { width: 100%; max-width: 1100px; margin: 0 auto; flex: 1; padding: 20px 0 48px; }
+.admin-sign-out { margin-left: auto; background: transparent; cursor: pointer; }
+.admin-heading { margin: 23px 0 29px; text-align: center; }
+.admin-heading h1 { margin-top: 8px; }
+.admin-point-sections { display: flex; flex-direction: column; gap: 25px; }
+.admin-point-section { min-width: 0; }
+.admin-point-banner { display: flex; align-items: center; justify-content: space-between; min-height: 47px; margin-bottom: 11px; padding: 0 15px; border-radius: 6px; background: #1b4935; color: #fffefa; }
+.admin-point-banner h2 { margin: 0; font: 500 17px 'Oswald', Impact, sans-serif; }
+.admin-point-banner > span { color: #c6d4c6; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+.admin-matchup-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 1px 1px 9px; scroll-snap-type: x proximity; }
+.admin-matchup-scroll::-webkit-scrollbar { height: 7px; }
+.admin-matchup-scroll::-webkit-scrollbar-thumb { border-radius: 99px; background: #c8d1c5; }
+.admin-matchup-card { flex: 0 0 270px; min-width: 0; min-height: 112px; padding: 14px; border: 1px solid #e2e5dc; border-radius: 8px; background: #fffefa; scroll-snap-align: start; }
+.admin-matchup-topline { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: #879187; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+.result-pending, .result-decided { padding: 4px 7px; border-radius: 99px; font-size: 8px; letter-spacing: .1em; }
+.result-pending { background: #f1f0e9; color: #7b786b; }
+.result-decided { background: #e8f1e7; color: #356341; }
+.admin-team-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.admin-team-option { min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 9px; border: 1px solid #e4e7df; border-radius: 5px; background: #fff; color: #33483a; text-align: left; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.admin-team-option:hover { border-color: var(--team-color); }
+.admin-team-option:focus-visible, .entry-back:focus-visible { outline: 3px solid #bf8e3a; outline-offset: 2px; }
+.admin-team-option.winner-selected { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 9%, white); box-shadow: inset 0 0 0 1px var(--team-color); }
+.admin-team-color-dot { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; background: var(--team-color); }
+.admin-pick-indicator { margin-left: auto; color: var(--team-color); font-size: 16px; font-weight: 700; }
+@media (max-width: 700px) { .admin-login { padding: 14px 0 36px; } .admin-login-card { margin-top: 32px; padding: 27px 21px; } .admin-content { padding: 14px 0 36px; } .admin-heading { margin: 19px 0 23px; } .admin-point-sections { gap: 21px; } .admin-matchup-card { flex-basis: min(270px, 82vw); } .admin-nav-link { margin-left: auto; } }
+
+.admin-page .entry-back { display: inline-flex; gap: 8px; align-items: center; padding: 7px 0; border: 0; background: none; color: #607367; font-size: 12px; cursor: pointer; }
+.admin-page .entry-back:hover { color: #1b4935; }
+@media (max-width: 600px) { .admin-page .brand-row { gap: 8px; } .admin-page .season-tag { padding: 6px 8px; } }
