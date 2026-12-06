@@ -1,7 +1,6 @@
-import { standingsEntries } from '../data/standings'
+import { useEffect, useState } from 'react'
 import './Standings.css'
 
-const revealDate = 'December 10, 2026'
 const pickColumns = [
   ['champ', 'Champ'],
   ['semi1', 'Semi 1'],
@@ -20,8 +19,33 @@ function LockIcon() {
 }
 
 function Standings({ onBack }) {
-  // Picks are hidden in this front-end prototype; this date will anchor reveal logic later.
-  const picksRevealed = false
+  const [standings, setStandings] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadStandings() {
+      try {
+        const response = await fetch('/api/standings', { signal: controller.signal })
+        const result = await response.json().catch(() => ({}))
+        if (!response.ok) throw new Error(result.error || 'Unable to load standings.')
+        setStandings(result)
+      } catch (error) {
+        if (error.name !== 'AbortError') setErrorMessage(error.message || 'Unable to load standings.')
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    loadStandings()
+    return () => controller.abort()
+  }, [])
+
+  const entries = standings?.entries ?? []
+  const picksRevealed = standings?.picksRevealed ?? false
+  const revealDate = standings?.revealDate ?? 'Loading…'
 
   return (
     <main className="page-shell standings-page">
@@ -47,7 +71,9 @@ function Standings({ onBack }) {
           <div>
             <span className="notice-label">PICKS REVEAL</span>
             <h2>{revealDate}</h2>
-            <p>Championship and semifinal picks will stay hidden until the competition begins and entries are locked on December 10, 2026.</p>
+            <p>{picksRevealed
+              ? 'Championship and semifinal picks are now visible.'
+              : 'Championship and semifinal picks stay hidden until the reveal date.'}</p>
           </div>
         </aside>
 
@@ -63,23 +89,34 @@ function Standings({ onBack }) {
               </tr>
             </thead>
             <tbody>
-              {standingsEntries.map((entry) => (
-                <tr className={entry.place === 1 ? 'first-place' : ''} key={entry.id}>
+              {loading ? (
+                <tr><td className="standings-message" colSpan="9">Loading submitted entries…</td></tr>
+              ) : errorMessage ? (
+                <tr><td className="standings-message standings-error" colSpan="9" role="alert">{errorMessage}</td></tr>
+              ) : entries.length === 0 ? (
+                <tr><td className="standings-message" colSpan="9">No submitted entries yet.</td></tr>
+              ) : entries.map((entry) => (
+                <tr key={entry.id}>
                   <td><span className="place-number">{entry.place}</span></td>
                   <th scope="row" className="entry-name-cell">{entry.entryName}</th>
-                  <td className="points-cell">{entry.totalPoints}</td>
+                  <td className="points-cell">-</td>
                   {pickColumns.map(([key]) => (
                     <td className="pick-cell" key={key}>
-                      {picksRevealed ? entry[key] : <span className="pick-hidden"><LockIcon /><span className="sr-only">Hidden until picks reveal</span></span>}
+                      {picksRevealed && entry.picks?.[key]
+                        ? entry.picks[key]
+                        : <span className="pick-hidden"><LockIcon /><span className="sr-only">Hidden until picks reveal</span></span>}
                     </td>
                   ))}
-                  <td className="correct-cell">{entry.gamesCorrect}</td>
+                  <td className="correct-cell">-</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="standings-caption">Showing {standingsEntries.length} entries <span>•</span> Sample standings</p>
+        <p className="standings-caption">
+          {loading || errorMessage ? ' ' : `Showing ${entries.length} submitted ${entries.length === 1 ? 'entry' : 'entries'}`}
+          {!loading && !errorMessage && entries.length > 0 && <><span>•</span> Place is provisional by submission time; scoring is not available yet.</>}
+        </p>
       </section>
 
       <footer className="page-footer"><span>LET THE BOWL GAMES BEGIN</span><span>✦ &nbsp; COLLEGE FOOTBALL &nbsp; ✦</span></footer>

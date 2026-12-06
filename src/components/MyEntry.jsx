@@ -1,31 +1,90 @@
 import { useState } from 'react'
 import BowlPickSections from './BowlPickSections'
+import PlayoffBracket from './PlayoffBracket'
+import { buildPlayoffBracket } from '../utils/playoffBracket'
+import { playoffGames } from '../data/playoffGames'
 import './CreateEntry.css'
-
-const samplePicks = { 1: 'Alabama', 2: 'Washington', 3: 'Georgia', 4: 'Notre Dame', 5: 'Penn State', 6: 'Clemson', 7: 'Oklahoma', 8: 'Auburn' }
 
 function MyEntry({ onBack }) {
   const [entryName, setEntryName] = useState('')
   const [entryNumber, setEntryNumber] = useState('')
   const [foundEntry, setFoundEntry] = useState(null)
-  const [picks, setPicks] = useState({})
+  const [bowlPicks, setBowlPicks] = useState({})
+  const [playoffPicks, setPlayoffPicks] = useState({})
+  const [loading, setLoading] = useState(false)
   const [updated, setUpdated] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
 
-  function findEntry(event) {
-    event.preventDefault()
-    setFoundEntry({ name: entryName.trim(), number: entryNumber })
-    setPicks(samplePicks)
+  function chooseBowlWinner(gameId, teamName) {
+    setBowlPicks((current) => ({ ...current, [gameId]: teamName }))
     setUpdated(false)
+    setErrorMessage('')
   }
 
-  function chooseWinner(gameId, teamName) {
-    setPicks((currentPicks) => ({ ...currentPicks, [gameId]: teamName }))
+  function choosePlayoffWinner(gameId, teamName) {
+    setPlayoffPicks((current) => buildPlayoffBracket({ ...current, [gameId]: teamName }).validPicks)
     setUpdated(false)
+    setErrorMessage('')
   }
 
-  function updateEntry(event) {
+  async function findEntry(event) {
     event.preventDefault()
-    setUpdated(true)
+    setLoading(true)
+    setErrorMessage('')
+    setUpdated(false)
+
+    try {
+      const response = await fetch('/api/entries/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entryName: entryName.trim(), entryNumber }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.error || 'Unable to find that entry.')
+
+      const entry = result.entry
+      setFoundEntry({ id: entry.id, name: entry.entryName })
+      setBowlPicks(entry.bowlPicks || {})
+      setPlayoffPicks(buildPlayoffBracket(entry.playoffPicks || {}).validPicks)
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to reach the server. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function updateEntry(event) {
+    event.preventDefault()
+    const validPlayoffPicks = buildPlayoffBracket(playoffPicks).validPicks
+    if (Object.keys(validPlayoffPicks).length !== playoffGames.length) {
+      setErrorMessage('Complete every CFP bracket matchup before updating your entry.')
+      setUpdated(false)
+      return
+    }
+
+    setLoading(true)
+    setErrorMessage('')
+    setUpdated(false)
+
+    try {
+      const response = await fetch(`/api/entries/${encodeURIComponent(foundEntry.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entryName: foundEntry.name,
+          entryNumber,
+          bowlPicks,
+          playoffPicks: validPlayoffPicks,
+        }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.error || 'Unable to update your entry.')
+      setUpdated(true)
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to reach the server. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -51,23 +110,28 @@ function MyEntry({ onBack }) {
               </div>
               <div className="entry-name-field">
                 <label htmlFor="lookup-entry-number">Entry Number</label>
-                <input id="lookup-entry-number" type="text" inputMode="numeric" pattern="[0-9]+" value={entryNumber} onChange={(event) => setEntryNumber(event.target.value)} placeholder="Enter your numeric access code" required />
+                <input id="lookup-entry-number" type="password" inputMode="numeric" pattern="[0-9]+" value={entryNumber} onChange={(event) => setEntryNumber(event.target.value)} placeholder="Enter your numeric access code" required />
               </div>
-              <button className="entry-submit" type="submit">Find My Entry</button>
-              <p className="lookup-note">Demo mode: any non-empty entry name and numeric code will open a sample entry.</p>
+              <button className="entry-submit" type="submit" disabled={loading}>{loading ? 'Finding Entry…' : 'Find My Entry'}</button>
+              {errorMessage && <p className="entry-error" role="alert">{errorMessage}</p>}
             </form>
           </>
         ) : (
           <form onSubmit={updateEntry}>
             <div className="entry-intro">
-              <span className="eyebrow">YOUR BOWL PICKS</span>
+              <span className="eyebrow">YOUR BOWL PICKS & CFP BRACKET</span>
               <h1>My Entry</h1>
-              <p>Update your picks for <strong>{foundEntry.name}</strong>.</p>
+              <p>Update the picks for <strong>{foundEntry.name}</strong>.</p>
             </div>
-            <BowlPickSections picks={picks} onChooseWinner={chooseWinner} />
+            <section aria-labelledby="my-bowl-picks-heading">
+              <h2 className="bowl-picks-heading" id="my-bowl-picks-heading">Bowl Game Picks</h2>
+              <BowlPickSections picks={bowlPicks} onChooseWinner={chooseBowlWinner} />
+            </section>
+            <PlayoffBracket picks={playoffPicks} onChooseWinner={choosePlayoffWinner} />
             <div className="entry-actions">
-              <button className="entry-submit" type="submit">Update Entry</button>
+              <button className="entry-submit" type="submit" disabled={loading}>{loading ? 'Updating…' : 'Update Entry'}</button>
               {updated && <p className="entry-success" role="status">Your entry has been updated successfully.</p>}
+              {errorMessage && <p className="entry-error" role="alert">{errorMessage}</p>}
             </div>
           </form>
         )}
