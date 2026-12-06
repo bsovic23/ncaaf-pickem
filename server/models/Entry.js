@@ -12,8 +12,21 @@ const entrySchema = new mongoose.Schema({
     required: true,
     select: false,
   },
-  // Keys are the existing bowl game IDs; values are the selected team names.
+  // Bowl game IDs map to the selected team names.
+  bowlPicks: {
+    type: Map,
+    of: String,
+    required: true,
+    default: () => new Map(),
+  },
+  // Allows older documents to remain readable; new submissions use bowlPicks.
   picks: {
+    type: Map,
+    of: String,
+    select: false,
+  },
+  // CFP game IDs (R1-R4, Q1-Q4, S1-S2, C) map to predicted winners.
+  playoffPicks: {
     type: Map,
     of: String,
     required: true,

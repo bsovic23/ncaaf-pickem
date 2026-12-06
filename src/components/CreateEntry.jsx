@@ -1,17 +1,27 @@
 import { useState } from 'react'
+import { playoffGames } from '../data/playoffGames'
+import { buildPlayoffBracket } from '../utils/playoffBracket'
 import BowlPickSections from './BowlPickSections'
+import PlayoffBracket from './PlayoffBracket'
 import './CreateEntry.css'
 
 function CreateEntry({ onBack }) {
   const [entryName, setEntryName] = useState('')
   const [entryNumber, setEntryNumber] = useState('')
-  const [picks, setPicks] = useState({})
+  const [bowlPicks, setBowlPicks] = useState({})
+  const [playoffPicks, setPlayoffPicks] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
   function chooseWinner(gameId, teamName) {
-    setPicks((currentPicks) => ({ ...currentPicks, [gameId]: teamName }))
+    setBowlPicks((currentPicks) => ({ ...currentPicks, [gameId]: teamName }))
+    setSubmitted(false)
+    setSubmitError('')
+  }
+
+  function choosePlayoffWinner(gameId, teamName) {
+    setPlayoffPicks((currentPicks) => buildPlayoffBracket({ ...currentPicks, [gameId]: teamName }).validPicks)
     setSubmitted(false)
     setSubmitError('')
   }
@@ -22,13 +32,20 @@ function CreateEntry({ onBack }) {
     setSubmitted(false)
     setSubmitError('')
 
+    const validPlayoffPicks = buildPlayoffBracket(playoffPicks).validPicks
+    if (Object.keys(validPlayoffPicks).length !== playoffGames.length) {
+      setSubmitting(false)
+      setSubmitError('Complete every CFP bracket matchup before submitting your entry.')
+      return
+    }
+
     try {
       const response = await fetch('/api/entries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ entryName: entryName.trim(), entryNumber, picks }),
+        body: JSON.stringify({ entryName: entryName.trim(), entryNumber, bowlPicks, playoffPicks: validPlayoffPicks }),
       })
-      const result = await response.json()
+      const result = await response.json().catch(() => ({}))
 
       if (!response.ok) {
         throw new Error(result.error || 'Unable to submit your entry. Please try again.')
@@ -72,7 +89,11 @@ function CreateEntry({ onBack }) {
           </div>
         </div>
 
-        <BowlPickSections picks={picks} onChooseWinner={chooseWinner} />
+        <section aria-labelledby="bowl-picks-heading">
+          <h2 className="bowl-picks-heading" id="bowl-picks-heading">Bowl Game Picks</h2>
+          <BowlPickSections picks={bowlPicks} onChooseWinner={chooseWinner} />
+        </section>
+        <PlayoffBracket picks={playoffPicks} onChooseWinner={choosePlayoffWinner} />
         <div className="entry-actions">
           <button className="entry-submit" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit Entry'}</button>
           {submitted && <p className="entry-success" role="status">Entry submitted successfully.</p>}
