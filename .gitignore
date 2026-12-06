@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Local environment files (keep the checked-in templates)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+server/.env
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

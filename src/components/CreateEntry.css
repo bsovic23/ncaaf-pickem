@@ -36,4 +36,6 @@
 .lookup-form > .entry-submit { width: 100%; }
 .entry-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 25px; }
 .entry-success { margin: 0; color: #2c6846; font-size: 13px; font-weight: 600; }
+.entry-error { margin: 0; color: #a2372b; font-size: 13px; font-weight: 600; text-align: center; }
+.entry-submit:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 700px) { .entry-content { padding: 14px 0 36px; } .entry-name-field { margin-bottom: 18px; } .entry-credentials { grid-template-columns: 1fr; gap: 0; margin-bottom: 22px; } .entry-intro { margin-bottom: 23px; } .point-sections { gap: 21px; } .matchup-card { flex-basis: min(270px, 82vw); } .lookup-form { margin-top: 26px; padding: 22px 18px; } }

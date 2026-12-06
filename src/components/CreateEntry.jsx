@@ -7,15 +7,39 @@ function CreateEntry({ onBack }) {
   const [entryNumber, setEntryNumber] = useState('')
   const [picks, setPicks] = useState({})
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   function chooseWinner(gameId, teamName) {
     setPicks((currentPicks) => ({ ...currentPicks, [gameId]: teamName }))
     setSubmitted(false)
+    setSubmitError('')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    setSubmitted(true)
+    setSubmitting(true)
+    setSubmitted(false)
+    setSubmitError('')
+
+    try {
+      const response = await fetch('/api/entries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entryName: entryName.trim(), entryNumber, picks }),
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to submit your entry. Please try again.')
+      }
+
+      setSubmitted(true)
+    } catch (error) {
+      setSubmitError(error.message || 'Unable to reach the server. Make sure the backend is running and try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -40,18 +64,19 @@ function CreateEntry({ onBack }) {
         <div className="entry-credentials">
           <div className="entry-name-field">
             <label htmlFor="create-entry-name">Entry Name</label>
-            <input id="create-entry-name" type="text" value={entryName} onChange={(event) => { setEntryName(event.target.value); setSubmitted(false) }} placeholder="Enter a name for your entry" required />
+            <input id="create-entry-name" type="text" value={entryName} onChange={(event) => { setEntryName(event.target.value); setSubmitted(false); setSubmitError('') }} placeholder="Enter a name for your entry" required />
           </div>
           <div className="entry-name-field">
             <label htmlFor="create-entry-number">Entry Number</label>
-            <input id="create-entry-number" type="text" inputMode="numeric" pattern="[0-9]+" value={entryNumber} onChange={(event) => { setEntryNumber(event.target.value); setSubmitted(false) }} placeholder="Create a numeric access code" required />
+            <input id="create-entry-number" type="text" inputMode="numeric" pattern="[0-9]+" value={entryNumber} onChange={(event) => { setEntryNumber(event.target.value); setSubmitted(false); setSubmitError('') }} placeholder="Create a numeric access code" required />
           </div>
         </div>
 
         <BowlPickSections picks={picks} onChooseWinner={chooseWinner} />
         <div className="entry-actions">
-          <button className="entry-submit" type="submit">Submit Entry</button>
+          <button className="entry-submit" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit Entry'}</button>
           {submitted && <p className="entry-success" role="status">Entry submitted successfully.</p>}
+          {submitError && <p className="entry-error" role="alert">{submitError}</p>}
         </div>
       </form>
       <footer className="page-footer"><span>LET THE BOWL GAMES BEGIN</span><span>✦ &nbsp; COLLEGE FOOTBALL &nbsp; ✦</span></footer>
