@@ -3,6 +3,7 @@ import './App.css'
 import CreateEntry from './components/CreateEntry'
 import MyEntry from './components/MyEntry'
 import Admin from './components/Admin'
+import Standings from './components/Standings'
 
 const sections = [
   { title: 'Instructions', description: 'Everything you need to know before kickoff.', icon: 'book', number: '01' },
@@ -35,6 +36,10 @@ function App() {
 
   if (activeSection?.title === 'My Entry') {
     return <MyEntry onBack={() => setActiveSection(null)} />
+  }
+
+  if (activeSection?.title === 'Standings') {
+    return <Standings onBack={() => setActiveSection(null)} />
   }
 
   if (activeSection) {
