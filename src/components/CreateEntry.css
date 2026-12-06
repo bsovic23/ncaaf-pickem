@@ -2,7 +2,8 @@
 .entry-back { display: inline-flex; gap: 8px; align-items: center; padding: 7px 0; border: 0; background: none; color: #607367; font-size: 12px; cursor: pointer; }
 .entry-back:hover { color: #1b4935; }
 .entry-back:focus-visible, .team-option:focus-visible, .entry-name-field input:focus-visible { outline: 3px solid #bf8e3a; outline-offset: 2px; }
-.entry-name-field { display: flex; flex-direction: column; gap: 8px; max-width: 440px; margin: 17px auto 30px; }
+.entry-name-field { display: flex; flex-direction: column; gap: 8px; max-width: 440px; margin: 0 auto 18px; }
+.entry-credentials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 900px; margin: 0 auto 30px; }
 .entry-name-field label { color: #234331; font: 500 20px 'Oswald', Impact, sans-serif; }
 .entry-name-field input { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d9e0d6; border-radius: 6px; background: #fffefa; color: #203b2b; font: inherit; font-size: 14px; }
 .entry-name-field input::placeholder { color: #9aa39a; }
@@ -26,4 +27,13 @@
 .team-option.selected { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 8%, white); }
 .team-color-dot { width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; background: var(--team-color); }
 .pick-indicator { margin-left: auto; color: var(--team-color); font-size: 16px; font-weight: 700; }
-@media (max-width: 700px) { .entry-content { padding: 14px 0 36px; } .entry-name-field { margin: 14px 0 25px; } .entry-intro { margin-bottom: 23px; } .point-sections { gap: 21px; } .matchup-card { flex-basis: min(270px, 82vw); } }
+.lookup-form { max-width: 440px; margin: 35px auto 0; padding: 28px; border: 1px solid #e2e5dc; border-radius: 8px; background: #fffefa; }
+.lookup-form .entry-name-field { margin-bottom: 18px; }
+.lookup-note { margin: 16px 0 0; color: #849085; font-size: 11px; line-height: 1.5; text-align: center; }
+.entry-submit { min-height: 45px; padding: 0 20px; border: 1px solid #1b4935; border-radius: 5px; background: #1b4935; color: #fffefa; font-size: 13px; font-weight: 700; cursor: pointer; }
+.entry-submit:hover { background: #286046; }
+.entry-submit:focus-visible { outline: 3px solid #bf8e3a; outline-offset: 2px; }
+.lookup-form > .entry-submit { width: 100%; }
+.entry-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 25px; }
+.entry-success { margin: 0; color: #2c6846; font-size: 13px; font-weight: 600; }
+@media (max-width: 700px) { .entry-content { padding: 14px 0 36px; } .entry-name-field { margin-bottom: 18px; } .entry-credentials { grid-template-columns: 1fr; gap: 0; margin-bottom: 22px; } .entry-intro { margin-bottom: 23px; } .point-sections { gap: 21px; } .matchup-card { flex-basis: min(270px, 82vw); } .lookup-form { margin-top: 26px; padding: 22px 18px; } }

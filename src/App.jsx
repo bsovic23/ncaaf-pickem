@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import CreateEntry from './components/CreateEntry'
+import MyEntry from './components/MyEntry'
 import Admin from './components/Admin'
 
 const sections = [
@@ -30,6 +31,10 @@ function App() {
 
   if (activeSection?.title === 'Create Entry') {
     return <CreateEntry onBack={() => setActiveSection(null)} />
+  }
+
+  if (activeSection?.title === 'My Entry') {
+    return <MyEntry onBack={() => setActiveSection(null)} />
   }
 
   if (activeSection) {
