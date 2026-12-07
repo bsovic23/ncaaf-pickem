@@ -10,6 +10,8 @@ export function buildPlayoffBracket(picks = {}) {
   playoffGames.forEach((game) => {
     const slots = teamsByGame.get(game.id)
     const selectedTeam = picks[game.id]
+    if (typeof selectedTeam !== 'string' || selectedTeam.length === 0) return
+
     const pickedSlot = ['team1', 'team2'].find((slot) => slots[slot]?.name === selectedTeam)
 
     if (!pickedSlot) return

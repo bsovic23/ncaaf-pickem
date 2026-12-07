@@ -4,14 +4,14 @@ import './PlayoffBracket.css'
 
 const bracketRounds = ['First Round', 'Quarterfinal', 'Semifinal', 'Championship']
 
-function PlayoffBracket({ picks, onChooseWinner }) {
+function PlayoffBracket({ picks, onChooseWinner, title = 'Playoff Picks', requireCompleteMatchups = false, allowDeselect = false }) {
   const { games } = buildPlayoffBracket(picks)
 
   return (
     <section className="playoff-bracket-section" aria-labelledby="playoff-heading">
       <div className="playoff-intro">
         <span className="eyebrow">12-TEAM CFP BRACKET</span>
-        <h2 id="playoff-heading">Playoff Picks</h2>
+        <h2 id="playoff-heading">{title}</h2>
         <p>Pick each matchup winner all the way to your national champion.</p>
       </div>
       <div className="bracket-scroll" role="region" aria-label="College Football Playoff bracket" tabIndex="0">
@@ -29,6 +29,7 @@ function PlayoffBracket({ picks, onChooseWinner }) {
                     {['team1', 'team2'].map((slot) => {
                       const team = game.teams[slot]
                       const selected = team?.name === game.selectedTeam
+                    const matchupReady = game.teams.team1 && game.teams.team2
 
                       return team ? (
                         <button
@@ -37,7 +38,8 @@ function PlayoffBracket({ picks, onChooseWinner }) {
                           key={slot}
                           style={{ '--team-color': team.color }}
                           aria-pressed={selected}
-                          onClick={() => onChooseWinner(game.id, team.name)}
+                          disabled={requireCompleteMatchups && !matchupReady}
+                          onClick={() => onChooseWinner(game.id, allowDeselect && selected ? null : team.name)}
                         >
                           <span className="bracket-team-dot" />
                           <span>{team.name}</span>

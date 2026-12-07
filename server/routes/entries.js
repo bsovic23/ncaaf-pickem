@@ -3,13 +3,11 @@ import { Buffer } from 'node:buffer'
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import mongoose from 'mongoose'
-import { bowlGames } from '../../src/data/bowlGames.js'
-import { validateCompletePlayoffPicks } from '../../src/utils/playoffBracket.js'
+import { validateBowlPicks, validateCompletePlayoffPicks } from '../utils/pickValidation.js'
 import Entry from '../models/Entry.js'
 
 const router = Router()
 const scrypt = promisify(scryptCallback)
-const gamesById = new Map(bowlGames.map((game) => [String(game.id), game]))
 
 async function hashEntryNumber(entryNumber) {
   const salt = randomBytes(16).toString('hex')
@@ -35,21 +33,6 @@ function normalizePicks(value) {
 function getBowlPicks(entry) {
   const currentPicks = normalizePicks(entry.bowlPicks)
   return Object.keys(currentPicks).length ? currentPicks : normalizePicks(entry.picks)
-}
-
-function validateBowlPicks(picks) {
-  if (!picks || typeof picks !== 'object' || Array.isArray(picks)) {
-    return 'Bowl game selections must be an object.'
-  }
-
-  for (const [gameId, teamName] of Object.entries(picks)) {
-    const game = gamesById.get(gameId)
-    if (!game || ![game.team1, game.team2].includes(teamName)) {
-      return `Invalid selection for bowl game ${gameId}.`
-    }
-  }
-
-  return null
 }
 
 router.post('/lookup', async (req, res, next) => {

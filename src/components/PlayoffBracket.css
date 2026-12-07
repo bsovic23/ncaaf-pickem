@@ -19,6 +19,7 @@
 button.bracket-team { cursor: pointer; transition: background .16s ease, border-color .16s ease; }
 button.bracket-team:hover { border-color: var(--team-color); }
 button.bracket-team:focus-visible { outline: 3px solid #bf8e3a; outline-offset: 2px; }
+button.bracket-team:disabled { opacity: .55; cursor: not-allowed; }
 button.bracket-team.selected { border-color: var(--team-color); background: color-mix(in srgb, var(--team-color) 10%, white); color: #203b2b; }
 .bracket-team-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--team-color, #e0e5dc); }
 .bracket-team-empty { border-style: dashed; background: #f7f8f3; color: #9aa39a; font-weight: 500; }

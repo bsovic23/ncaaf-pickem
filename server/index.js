@@ -4,6 +4,7 @@ import mongoose from 'mongoose'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import entriesRouter from './routes/entries.js'
+import adminRouter from './routes/admin.js'
 import standingsRouter from './routes/standings.js'
 
 dotenv.config({ path: fileURLToPath(new URL('./.env', import.meta.url)) })
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => {
 })
 
 app.use('/api/entries', entriesRouter)
+app.use('/api/admin', adminRouter)
 app.use('/api/standings', standingsRouter)
 
 app.use((error, _req, res, next) => {
